@@ -282,6 +282,14 @@ func (f *Fs) Features() *fs.Features {
 	return f.features
 }
 
+// IsNextcloud reports whether this remote is a Nextcloud server. Only
+// Nextcloud's collection etags cascade to ancestors, which is what makes
+// incremental directory scans safe; other WebDAV vendors are not trusted for
+// that even though they share this backend type.
+func (f *Fs) IsNextcloud() bool {
+	return f.opt.Vendor == "nextcloud"
+}
+
 // retryErrorCodes is a slice of error codes that we will retry
 var retryErrorCodes = []int{
 	423, // Locked
@@ -840,6 +848,7 @@ var owncloudProps = []byte(`<?xml version="1.0"?>
   <d:displayname />
   <d:getlastmodified />
   <d:getcontentlength />
+  <d:getetag />
   <d:resourcetype />
   <oc:checksums />
   <oc:permissions />
@@ -853,6 +862,7 @@ var standardProps = []byte(`<?xml version="1.0"?>
   <d:displayname/>
   <d:getlastmodified/>
   <d:getcontentlength/>
+  <d:getetag/>
   <d:resourcetype/>
  </d:prop>
 </d:propfind>
@@ -1010,7 +1020,7 @@ func (f *Fs) ListP(ctx context.Context, dir string, callback fs.ListRCallback) e
 	_, err := f.listAll(ctx, dir, false, false, defaultDepth, func(remote string, isDir bool, info *api.Prop) bool {
 		if isDir {
 			d := fs.NewDir(remote, time.Time(info.Modified))
-			// .SetID(info.ID)
+			d.SetID(info.Etag)
 			// FIXME more info from dir? can set size, items?
 			err := list.Add(d)
 			if err != nil {

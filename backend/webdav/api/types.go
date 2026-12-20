@@ -74,6 +74,7 @@ type Prop struct {
 	Type         *xml.Name `xml:"DAV: prop>resourcetype>collection,omitempty"`
 	IsCollection *string   `xml:"DAV: prop>iscollection,omitempty"` // this is a Microsoft extension see #2716
 	Size         int64     `xml:"DAV: prop>getcontentlength,omitempty"`
+	Etag         string    `xml:"DAV: prop>getetag,omitempty"`
 	Modified     Time      `xml:"DAV: prop>getlastmodified,omitempty"`
 	Checksums    []string  `xml:"prop>checksums>checksum,omitempty"`
 	Permissions  string    `xml:"prop>permissions,omitempty"`
